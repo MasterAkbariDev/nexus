@@ -1,0 +1,44 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nexus
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test-isolated-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d nexus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://test:test-isolated-ci@127.0.0.1:5432/nexus
+      AUTH_TRUST_HOST: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Configure synthetic test accounts
+        run: |
+          echo "AUTH_SECRET=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")" >> "$GITHUB_ENV"
+          echo "NEXUS_SEED_PASSWORD=$(node -p "require('node:crypto').randomBytes(20).toString('hex')")" >> "$GITHUB_ENV"
+      - run: pnpm db:migrate
+      - run: pnpm db:generate
+      - run: pnpm db:seed
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify
