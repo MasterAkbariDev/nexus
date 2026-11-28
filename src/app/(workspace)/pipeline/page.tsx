@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
 import { canEdit } from '@/features/customers/service';
@@ -43,6 +44,7 @@ export default async function Pipeline({
         action={
           canEdit(user.role) && (
             <Link className="primary" href="/pipeline/new">
+              <Plus size={17} aria-hidden="true" />
               {say(language, 'New opportunity', 'فرصت جدید')}
             </Link>
           )
@@ -57,7 +59,7 @@ export default async function Pipeline({
       </form>
       <div className="pipeline-grid">
         {columns.map(({ stage, rows, total, value }) => (
-          <section className="pipeline-lane" key={stage}>
+          <section className="pipeline-lane" data-stage={stage} key={stage}>
             <header>
               <h2>{label(language, stage)}</h2>
               <span>{number(language, total)}</span>

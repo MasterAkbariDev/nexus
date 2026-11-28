@@ -43,6 +43,16 @@ export default async function WorkspaceLayout({
           language={language}
           admin={!user.guest && user.role === 'ADMIN'}
         />
+        <div className="sidebar-footer">
+          <strong>{workspaceName}</strong>
+          <span>
+            {say(
+              language,
+              'Bilingual CRM · EN / FA',
+              'سی‌آرام دوزبانه · فارسی / EN',
+            )}
+          </span>
+        </div>
       </aside>
       <div className="content">
         <header className="topbar">

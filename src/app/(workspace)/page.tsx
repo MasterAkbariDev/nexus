@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
 import { history } from '@/features/operations/activity';
@@ -67,8 +68,11 @@ export default async function Overview({
       <div className="metric-grid">
         {stats.map((stat) => (
           <Link key={stat.title} className="panel metric" href={stat.to}>
-            <span>{stat.title}</span>
-            <strong className="metric-value">{stat.value}</strong>
+            <span className="metric-head">
+              <span>{stat.title}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </span>
+            <strong className="metric-value mono">{stat.value}</strong>
           </Link>
         ))}
       </div>

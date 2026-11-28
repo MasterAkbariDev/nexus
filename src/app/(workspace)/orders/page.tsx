@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
 import { canEdit } from '@/features/customers/service';
@@ -36,6 +37,7 @@ export default async function Orders({
         action={
           canEdit(user.role) && (
             <Link className="primary" href="/orders/new">
+              <Plus size={17} aria-hidden="true" />
               {say(language, 'New order', 'سفارش جدید')}
             </Link>
           )

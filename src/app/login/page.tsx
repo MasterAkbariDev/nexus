@@ -36,8 +36,20 @@ export default async function Login({
   return (
     <main className="auth-page">
       <form className="auth-card" action={enter}>
-        <strong className="wordmark">Nexus</strong>
-        <h1>{fa ? 'ورود' : 'Sign in'}</h1>
+        <strong className="wordmark">
+          <span className="brand-symbol" aria-hidden="true">
+            N
+          </span>
+          Nexus
+        </strong>
+        <div>
+          <h1>{fa ? 'ورود' : 'Sign in'}</h1>
+          <p className="subtitle">
+            {fa
+              ? 'به فضای کاری فروش و مشتریان خود وارد شوید.'
+              : 'Access your customer and sales operations workspace.'}
+          </p>
+        </div>
         {welcome === '1' && (
           <p role="status">
             {fa

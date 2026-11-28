@@ -103,7 +103,7 @@ export function OrderTable({
           {rows.map((order) => (
             <tr key={order.id}>
               <td>
-                <Link className="text-link" href={'/orders/' + order.id}>
+                <Link className="text-link mono" href={'/orders/' + order.id}>
                   {order.reference}
                 </Link>
               </td>
