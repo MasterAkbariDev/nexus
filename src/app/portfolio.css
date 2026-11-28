@@ -65,6 +65,18 @@
 .workspace-identity > div {
   min-width: 0;
 }
+.demo-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+.demo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 24%, transparent);
+}
 .sidebar .phone-nav,
 .phone-brand,
 .phone-menu {
@@ -87,6 +99,9 @@
   font-weight: 750;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+.spin-icon {
+  animation: nexus-spin 700ms linear infinite;
 }
 .sidebar a[aria-current='page'] {
   position: relative;

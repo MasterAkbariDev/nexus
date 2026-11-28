@@ -65,7 +65,8 @@ export default async function WorkspaceLayout({
               N
             </Link>
             <div>
-              <small>
+              <small className={user.guest ? 'demo-pill' : undefined}>
+                {user.guest && <i className="demo-dot" aria-hidden="true" />}
                 {user.guest
                   ? say(language, 'Portfolio demo', 'نسخهٔ آزمایشی')
                   : say(language, 'Workspace', 'فضای کاری')}

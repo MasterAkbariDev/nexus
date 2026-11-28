@@ -32,6 +32,17 @@ export default async function Pipeline({
     page === requested
       ? first
       : await listPipeline(user.workspaceId, query, page);
+
+  const openValue = columns
+    .filter((col) => ['NEW', 'QUALIFIED', 'PROPOSAL'].includes(col.stage))
+    .reduce((sum, col) => sum + col.value, 0n);
+  const wonCol = columns.find((col) => col.stage === 'WON');
+  const lostCol = columns.find((col) => col.stage === 'LOST');
+  const totalCount = columns.reduce((sum, col) => sum + col.total, 0);
+  const closedCount = (wonCol?.total ?? 0) + (lostCol?.total ?? 0);
+  const winRate =
+    closedCount > 0 ? Math.round(((wonCol?.total ?? 0) * 100) / closedCount) : 0;
+
   return (
     <div className="stack">
       <Heading
@@ -50,6 +61,28 @@ export default async function Pipeline({
           )
         }
       />
+
+      <div className="pipeline-summary">
+        <div className="panel summary-stat">
+          <small>{say(language, 'Open pipeline', 'ارزش فرصت‌های باز')}</small>
+          <strong className="mono">{money(language, openValue)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Closed won', 'فروش موفق')}</small>
+          <strong className="mono">
+            {money(language, wonCol?.value ?? 0n)}
+          </strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Opportunities', 'کل فرصت‌ها')}</small>
+          <strong className="mono">{number(language, totalCount)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Win rate', 'نرخ موفقیت')}</small>
+          <strong className="mono">{number(language, winRate)}%</strong>
+        </div>
+      </div>
+
       <form className="filter-grid" action="/pipeline" method="get">
         <label className="field">
           {say(language, 'Search opportunities', 'جستجوی فرصت‌ها')}

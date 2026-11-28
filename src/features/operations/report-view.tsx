@@ -95,9 +95,25 @@ export function Trend({
     (max, point) => (point.value > max ? point.value : max),
     0n,
   );
+  const total = points.reduce((sum, point) => sum + point.value, 0n);
+
   return (
     <section className="panel stack">
-      <h2>{title}</h2>
+      <div className="section-title">
+        <h2>{title}</h2>
+        {maximum > 0n && (
+          <div className="chart-kpis">
+            <span className="chart-chip">
+              <small>{say(language, 'Total', 'مجموع')}</small>
+              <strong className="mono">{formatter(total)}</strong>
+            </span>
+            <span className="chart-chip">
+              <small>{say(language, 'Peak', 'اوج')}</small>
+              <strong className="mono">{formatter(maximum)}</strong>
+            </span>
+          </div>
+        )}
+      </div>
       {maximum === 0n ? (
         <Empty>
           {say(
@@ -107,21 +123,34 @@ export function Trend({
           )}
         </Empty>
       ) : (
-        <div className="chart-series" dir="ltr" aria-hidden="true">
-          {points.map((point) => (
-            <div
-              key={point.date.toISOString()}
-              title={
-                date(language, point.date) + ' · ' + formatter(point.value)
-              }
-            >
-              <span
-                style={{
-                  height: Number((point.value * 1000n) / maximum) / 10 + '%',
-                }}
-              />
-            </div>
-          ))}
+        <div className="chart-frame">
+          <div className="chart-axis" dir="ltr" aria-hidden="true">
+            <span>{formatter(maximum)}</span>
+            <span>{formatter(maximum / 2n)}</span>
+            <span>0</span>
+          </div>
+          <div className="chart-series" dir="ltr" aria-hidden="true">
+            {points.map((point) => {
+              const pct = Number((point.value * 1000n) / maximum) / 10;
+              return (
+                <div
+                  key={point.date.toISOString()}
+                  data-tooltip={
+                    date(language, point.date) + ' · ' + formatter(point.value)
+                  }
+                  title={
+                    date(language, point.date) + ' · ' + formatter(point.value)
+                  }
+                >
+                  <span
+                    style={{
+                      height: pct > 0 ? Math.max(pct, 2.5) + '%' : '0%',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
       <div className="chart-range">
@@ -146,7 +175,7 @@ export function Trend({
               {points.map((point) => (
                 <tr key={point.date.toISOString()}>
                   <td>{date(language, point.date)}</td>
-                  <td>{formatter(point.value)}</td>
+                  <td className="align-number">{formatter(point.value)}</td>
                 </tr>
               ))}
             </tbody>
