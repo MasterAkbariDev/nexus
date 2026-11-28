@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -8,10 +9,10 @@ import {
   dealDeleteAction,
   dealMoveAction,
 } from '@/features/operations/actions';
-import { dealTransitions, uuid } from '@/features/operations/contracts';
+import { dealStages, dealTransitions, uuid } from '@/features/operations/contracts';
 import { ConfirmButton, MoveForm } from '@/features/operations/controls';
 import { DealEditor } from '@/features/operations/deal-view';
-import { date, money, say } from '@/features/operations/i18n';
+import { date, label, money, say } from '@/features/operations/i18n';
 import { customerOptions } from '@/features/operations/orders';
 import { Badge, Heading } from '@/features/operations/views';
 
@@ -31,15 +32,37 @@ export default async function Opportunity({
   });
   if (!deal) notFound();
   const stages = dealTransitions[deal.stage];
+  const currentIdx = dealStages.indexOf(deal.stage);
   return (
     <div className="stack">
-      <Link className="text-link fit" href="/pipeline">
+      <Link className="text-link fit back-link" href="/pipeline">
+        <ArrowLeft size={15} aria-hidden="true" />
         {say(language, 'Back to pipeline', 'بازگشت به خط فروش')}
       </Link>
       <Heading
         title={deal.title}
         action={<Badge value={deal.stage} language={language} />}
       />
+      <section className="panel">
+        <ol className="stepper" aria-label={say(language, 'Pipeline stages', 'مراحل خط فروش')}>
+          {dealStages.map((stage, idx) => {
+            const state =
+              deal.stage === 'LOST' && stage === 'LOST'
+                ? 'cancelled'
+                : idx < currentIdx && deal.stage !== 'LOST'
+                  ? 'done'
+                  : idx === currentIdx
+                    ? 'current'
+                    : 'upcoming';
+            return (
+              <li key={stage} data-state={state}>
+                <span className="stepper-index">{idx + 1}</span>
+                <span>{label(language, stage)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
       <section className="panel summary-grid">
         <div>
           <small>{say(language, 'Customer', 'مشتری')}</small>

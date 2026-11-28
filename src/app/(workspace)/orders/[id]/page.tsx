@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
@@ -9,7 +10,7 @@ import {
 } from '@/features/operations/actions';
 import { ConfirmButton, MoveForm } from '@/features/operations/controls';
 import { orderTransitions, uuid } from '@/features/operations/contracts';
-import { date, money, number, say } from '@/features/operations/i18n';
+import { date, label, money, number, say } from '@/features/operations/i18n';
 import { OrderEditor } from '@/features/operations/order-view';
 import { customerOptions, orderById } from '@/features/operations/orders';
 import { Badge, Heading } from '@/features/operations/views';
@@ -29,15 +30,43 @@ export default async function OrderDetail({
   if (!order) notFound();
   const editable = canEdit(user.role) && order.status === 'DRAFT';
   const options = orderTransitions[order.status];
+  const steps = ['DRAFT', 'CONFIRMED', 'FULFILLED'] as const;
+  const activeIndex = steps.indexOf(order.status as (typeof steps)[number]);
   return (
     <div className="stack">
-      <Link className="text-link fit" href="/orders">
+      <Link className="text-link fit back-link" href="/orders">
+        <ArrowLeft size={15} aria-hidden="true" />
         {say(language, 'Back to orders', 'بازگشت به سفارش‌ها')}
       </Link>
       <Heading
         title={order.reference}
         action={<Badge language={language} value={order.status} />}
       />
+      <section className="panel">
+        <ol className="stepper" aria-label={say(language, 'Order lifecycle', 'چرخه سفارش')}>
+          {order.status === 'CANCELLED' ? (
+            <li data-state="cancelled">
+              <span className="stepper-index">×</span>
+              <span>{label(language, 'CANCELLED')}</span>
+            </li>
+          ) : (
+            steps.map((step, idx) => {
+              const state =
+                idx < activeIndex
+                  ? 'done'
+                  : idx === activeIndex
+                    ? 'current'
+                    : 'upcoming';
+              return (
+                <li key={step} data-state={state}>
+                  <span className="stepper-index">{idx + 1}</span>
+                  <span>{label(language, step)}</span>
+                </li>
+              );
+            })
+          )}
+        </ol>
+      </section>
       <section className="panel stack">
         <div className="summary-grid">
           <div>

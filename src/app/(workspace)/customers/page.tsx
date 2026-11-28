@@ -32,10 +32,35 @@ export default async function Customers({
     if (query.status) parameters.set('status', query.status);
     return '/customers?' + parameters.toString();
   };
+  const activeOnPage = result.rows.filter((r) => r.status === 'ACTIVE').length;
+  const prospectOnPage = result.rows.filter((r) => r.status === 'PROSPECT').length;
+  const inactiveOnPage = result.rows.filter((r) => r.status === 'INACTIVE').length;
   return (
-    <>
-      <h1>{labels.title}</h1>
-      <p className="subtitle">{labels.subtitle}</p>
+    <div className="stack">
+      <header className="ops-heading">
+        <div>
+          <h1>{labels.title}</h1>
+          <p className="subtitle">{labels.subtitle}</p>
+        </div>
+      </header>
+      <div className="pipeline-summary">
+        <div className="panel summary-stat">
+          <small>{language === 'fa' ? 'کل نتایج' : 'Matching'}</small>
+          <strong className="mono">{result.total}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{labels.ACTIVE}</small>
+          <strong className="mono">{activeOnPage}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{labels.PROSPECT}</small>
+          <strong className="mono">{prospectOnPage}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{labels.INACTIVE}</small>
+          <strong className="mono">{inactiveOnPage}</strong>
+        </div>
+      </div>
       <CustomerTable
         rows={result.rows.map(({ id, name, email, company, status }) => ({
           id,
@@ -49,31 +74,33 @@ export default async function Customers({
         canDelete={user.role === 'ADMIN'}
         sortUrl={url(1, query.sort === 'asc' ? 'desc' : 'asc')}
       >
-        <form className="filters" action="/customers" method="get">
-          <label className="search">
-            <Search size={17} />
-            <input
-              aria-label={labels.search}
-              name="q"
-              placeholder={labels.search}
-              defaultValue={query.q}
-            />
-          </label>
-          <select
-            aria-label={labels.status}
-            name="status"
-            defaultValue={query.status ?? ''}
-          >
-            <option value="">{labels.all}</option>
-            {statuses.map((status) => (
-              <option key={status} value={status}>
-                {labels[status]}
-              </option>
-            ))}
-          </select>
-          <input name="sort" type="hidden" value={query.sort} />
-          <button className="outline">{labels.filter}</button>
-        </form>
+        <div className="panel toolbar-panel">
+          <form className="filters" style={{ margin: 0 }} action="/customers" method="get">
+            <label className="search">
+              <Search size={17} />
+              <input
+                aria-label={labels.search}
+                name="q"
+                placeholder={labels.search}
+                defaultValue={query.q}
+              />
+            </label>
+            <select
+              aria-label={labels.status}
+              name="status"
+              defaultValue={query.status ?? ''}
+            >
+              <option value="">{labels.all}</option>
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {labels[status]}
+                </option>
+              ))}
+            </select>
+            <input name="sort" type="hidden" value={query.sort} />
+            <button className="outline">{labels.filter}</button>
+          </form>
+        </div>
       </CustomerTable>
       <div className="pagination">
         <span>
@@ -101,6 +128,6 @@ export default async function Customers({
           )}
         </nav>
       </div>
-    </>
+    </div>
   );
 }

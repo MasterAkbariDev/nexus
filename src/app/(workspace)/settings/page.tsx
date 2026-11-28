@@ -1,3 +1,4 @@
+import { Shield, SlidersHorizontal, User } from 'lucide-react';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { preferences } from '@/lib/preferences';
@@ -25,7 +26,10 @@ export default async function Settings() {
       <Heading title={say(language, 'Settings', 'تنظیمات')} />
       <div className="split">
         <section className="panel stack">
-          <h2>{say(language, 'Profile', 'نمایه')}</h2>
+          <h2 className="section-heading-icon">
+            <User size={17} aria-hidden="true" />
+            {say(language, 'Profile', 'نمایه')}
+          </h2>
           <p>
             {user.guest ? (
               say(language, 'Guest workspace', 'فضای کاری مهمان')
@@ -56,7 +60,10 @@ export default async function Settings() {
           </MutationForm>
         </section>
         <section className="panel stack">
-          <h2>{say(language, 'Preferences', 'ترجیحات')}</h2>
+          <h2 className="section-heading-icon">
+            <SlidersHorizontal size={17} aria-hidden="true" />
+            {say(language, 'Preferences', 'ترجیحات')}
+          </h2>
           <form action={setPreference} className="filter-grid">
             <input type="hidden" name="name" value="language" />
             <label className="field">
@@ -86,7 +93,10 @@ export default async function Settings() {
         </section>
         {!user.guest && (
           <section className="panel stack">
-            <h2>{say(language, 'Change password', 'تغییر رمز عبور')}</h2>
+            <h2 className="section-heading-icon">
+              <Shield size={17} aria-hidden="true" />
+              {say(language, 'Change password', 'تغییر رمز عبور')}
+            </h2>
             <MutationForm action={passwordAction} language={language}>
               <label className="field">
                 {say(language, 'Current password', 'رمز عبور فعلی')}

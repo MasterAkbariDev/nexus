@@ -48,7 +48,9 @@ export default async function Reports({
           )
         }
       />
-      <PeriodFilter language={language} period={period} />
+      <div className="panel toolbar-panel">
+        <PeriodFilter language={language} period={period} />
+      </div>
       <Trend
         language={language}
         title={say(language, 'Orders created', 'سفارش‌های ایجادشده')}
@@ -79,13 +81,33 @@ export default async function Reports({
             </Empty>
           )}
           <ul className="record-list">
-            {data.stats.map((row) => (
-              <li key={row.status}>
-                <Badge language={language} value={row.status} />
-                <span>{number(language, row._count._all)}</span>
-                <strong>{money(language, row._sum.totalCents ?? 0n)}</strong>
-              </li>
-            ))}
+            {(() => {
+              const totalStatusSum = data.stats.reduce(
+                (acc, r) => acc + (r._sum.totalCents ?? 0n),
+                0n,
+              );
+              return data.stats.map((row) => {
+                const amount = row._sum.totalCents ?? 0n;
+                const pct =
+                  totalStatusSum > 0n
+                    ? Number((amount * 1000n) / totalStatusSum) / 10
+                    : 0;
+                return (
+                  <li key={row.status}>
+                    <div className="status-meter">
+                      <div className="section-title">
+                        <Badge language={language} value={row.status} />
+                        <span className="mono">{number(language, row._count._all)}</span>
+                      </div>
+                      <div className="status-meter-track" aria-hidden="true">
+                        <span style={{ width: Math.max(pct, 2) + '%' }} />
+                      </div>
+                    </div>
+                    <strong className="mono">{money(language, amount)}</strong>
+                  </li>
+                );
+              });
+            })()}
           </ul>
         </section>
         <section className="panel stack">

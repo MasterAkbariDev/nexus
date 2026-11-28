@@ -315,6 +315,116 @@
   letter-spacing: -0.03em;
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.entity-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.entity-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--selection);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--rail);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.stepper li[data-state='done'] {
+  background: var(--active);
+  color: var(--active-text);
+  border-color: var(--active-line);
+}
+
+.stepper li[data-state='current'] {
+  background: var(--selection);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.stepper li[data-state='cancelled'] {
+  background: var(--inactive);
+  color: var(--inactive-text);
+}
+
+.stepper-index {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid currentColor;
+  font-size: 11px;
+  flex: none;
+}
+
+.status-meter {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.status-meter-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--inactive);
+  overflow: hidden;
+}
+
+.status-meter-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.section-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-heading-icon svg {
+  color: var(--accent);
+  flex: none;
+}
+
 .metric-head svg {
   color: var(--muted);
   opacity: 0.7;

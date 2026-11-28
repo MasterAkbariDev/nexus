@@ -4,7 +4,7 @@ import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
 import { canEdit } from '@/features/customers/service';
 import { orderStatuses } from '@/features/operations/contracts';
-import { label, say } from '@/features/operations/i18n';
+import { label, money, number, say } from '@/features/operations/i18n';
 import { OrderTable } from '@/features/operations/order-view';
 import {
   listOrders,
@@ -25,6 +25,14 @@ export default async function Orders({
   ]);
   const query = orderQuery.parse(params);
   const { rows, page, total } = await listOrders(user.workspaceId, query);
+  const fulfilledOnPage = rows.filter((r) => r.status === 'FULFILLED').length;
+  const pendingOnPage = rows.filter(
+    (r) => r.status === 'DRAFT' || r.status === 'CONFIRMED',
+  ).length;
+  const pageVolume = rows.reduce(
+    (sum, r) => sum + (r.status === 'CANCELLED' ? 0n : r.totalCents),
+    0n,
+  );
   return (
     <div className="stack">
       <Heading
@@ -43,7 +51,26 @@ export default async function Orders({
           )
         }
       />
-      <form action="/orders" method="get" className="filter-grid">
+      <div className="pipeline-summary">
+        <div className="panel summary-stat">
+          <small>{say(language, 'Matching orders', 'سفارش‌های منطبق')}</small>
+          <strong className="mono">{number(language, total)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Fulfilled (page)', 'تکمیل‌شده (صفحه)')}</small>
+          <strong className="mono">{number(language, fulfilledOnPage)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'In progress (page)', 'در جریان (صفحه)')}</small>
+          <strong className="mono">{number(language, pendingOnPage)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Page volume', 'حجم این صفحه')}</small>
+          <strong className="mono">{money(language, pageVolume)}</strong>
+        </div>
+      </div>
+      <div className="panel toolbar-panel">
+        <form action="/orders" method="get" className="filter-grid">
         {query.customer && (
           <input type="hidden" name="customer" value={query.customer} />
         )}
@@ -99,6 +126,7 @@ export default async function Orders({
           </Link>
         )}
       </form>
+      </div>
       <OrderTable language={language} rows={rows} />
       <Pager
         language={language}

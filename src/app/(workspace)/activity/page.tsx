@@ -43,24 +43,26 @@ export default async function Activity({
           'تغییرات فضای کاری را مرور کنید.',
         )}
       />
-      <form method="get" action="/activity" className="filter-grid">
-        <label className="field">
-          {say(language, 'Event type', 'نوع رویداد')}
-          <select name="kind" defaultValue={kind ?? ''}>
-            <option value="">
-              {say(language, 'All events', 'همه رویدادها')}
-            </option>
-            {kinds.map((item) => (
-              <option key={item} value={item}>
-                {label(language, item)}
+      <div className="panel toolbar-panel">
+        <form method="get" action="/activity" className="filter-grid">
+          <label className="field">
+            {say(language, 'Event type', 'نوع رویداد')}
+            <select name="kind" defaultValue={kind ?? ''}>
+              <option value="">
+                {say(language, 'All events', 'همه رویدادها')}
               </option>
-            ))}
-          </select>
-        </label>
-        <button className="outline">
-          {say(language, 'Apply filters', 'اعمال فیلترها')}
-        </button>
-      </form>
+              {kinds.map((item) => (
+                <option key={item} value={item}>
+                  {label(language, item)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="outline">
+            {say(language, 'Apply filters', 'اعمال فیلترها')}
+          </button>
+        </form>
+      </div>
       <section className="panel">
         <History language={language} rows={result.rows} />
       </section>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -8,7 +9,7 @@ import { addNoteAction } from '@/features/operations/actions';
 import { history } from '@/features/operations/activity';
 import { optionalPage, uuid } from '@/features/operations/contracts';
 import { MutationForm } from '@/features/operations/controls';
-import { date, money, say } from '@/features/operations/i18n';
+import { date, money, number, say } from '@/features/operations/i18n';
 import { OrderTable } from '@/features/operations/order-view';
 import {
   Badge,
@@ -45,16 +46,53 @@ export default async function CustomerDetail({
     history(actor, undefined, optionalPage.parse(query.page), id),
   ]);
   if (!customer) notFound();
+  const orderVolume = customer.orders.reduce(
+    (sum, o) => sum + (o.status === 'CANCELLED' ? 0n : o.totalCents),
+    0n,
+  );
+  const openDealsValue = customer.deals.reduce(
+    (sum, d) => sum + (d.stage === 'LOST' ? 0n : d.valueCents),
+    0n,
+  );
   return (
     <div className="stack">
-      <Link className="text-link fit" href="/customers">
+      <Link className="text-link fit back-link" href="/customers">
+        <ArrowLeft size={15} aria-hidden="true" />
         {say(language, 'Back to customers', 'بازگشت به مشتریان')}
       </Link>
       <Heading
         title={customer.name}
         subtitle={customer.company}
-        action={<Badge language={language} value={customer.status} />}
+        action={
+          <div className="quick-actions">
+            <Badge language={language} value={customer.status} />
+            {canEdit(actor.role) && (
+              <Link className="outline" href="/orders/new">
+                <Plus size={14} aria-hidden="true" />
+                {say(language, 'New order', 'سفارش جدید')}
+              </Link>
+            )}
+          </div>
+        }
       />
+      <div className="pipeline-summary">
+        <div className="panel summary-stat">
+          <small>{say(language, 'Recent orders', 'سفارش‌های اخیر')}</small>
+          <strong className="mono">{number(language, customer.orders.length)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Order volume', 'حجم سفارش‌ها')}</small>
+          <strong className="mono">{money(language, orderVolume)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Pipeline value', 'ارزش فرصت‌ها')}</small>
+          <strong className="mono">{money(language, openDealsValue)}</strong>
+        </div>
+        <div className="panel summary-stat">
+          <small>{say(language, 'Customer since', 'مشتری از')}</small>
+          <strong>{date(language, customer.createdAt)}</strong>
+        </div>
+      </div>
       <section className="panel summary-grid">
         <div>
           <small>{say(language, 'Email', 'ایمیل')}</small>
@@ -63,8 +101,8 @@ export default async function CustomerDetail({
           </strong>
         </div>
         <div>
-          <small>{say(language, 'Customer since', 'مشتری از')}</small>
-          <strong>{date(language, customer.createdAt)}</strong>
+          <small>{say(language, 'Company', 'شرکت')}</small>
+          <strong>{customer.company}</strong>
         </div>
       </section>
       <section className="panel stack">

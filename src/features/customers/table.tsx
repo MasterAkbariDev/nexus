@@ -88,9 +88,14 @@ export function CustomerTable({
         </Link>
       ),
       cell: ({ row }) => (
-        <Link className="text-link" href={'/customers/' + row.original.id}>
-          {row.original.name}
-        </Link>
+        <span className="entity-cell">
+          <span className="entity-avatar" aria-hidden="true">
+            {row.original.name.slice(0, 2).toUpperCase()}
+          </span>
+          <Link className="text-link" href={'/customers/' + row.original.id}>
+            {row.original.name}
+          </Link>
+        </span>
       ),
     },
     {
