@@ -1,3 +1,4 @@
+import type { Prisma } from '../../generated/prisma/client';
 import { db } from '../../lib/db';
 import { canEdit } from '../customers/service';
 import { audit, type Actor } from './audit';
@@ -9,45 +10,79 @@ import {
   type DealStage,
 } from './contracts';
 
+export const pipelinePageSize = 12;
+
+async function pipelineColumns(
+  tx: Prisma.TransactionClient,
+  where: Prisma.DealWhereInput,
+) {
+  const groups = await tx.deal.groupBy({
+    by: ['stage'],
+    where,
+    _count: { _all: true },
+    _sum: { valueCents: true },
+  });
+  return dealStages.map((stage) => {
+    const group = groups.find((entry) => entry.stage === stage);
+    return {
+      stage,
+      total: group?._count._all ?? 0,
+      value: group?._sum.valueCents ?? 0n,
+    };
+  });
+}
+
+export function pipelineSummary(workspaceId: string) {
+  return pipelineColumns(db(), { workspaceId });
+}
+
 export async function listPipeline(
   workspaceId: string,
-  q: string,
-  page: number,
+  query: string,
+  requestedPage: number,
 ) {
-  const filter = q
-    ? {
-        OR: [
-          { title: { contains: q, mode: 'insensitive' as const } },
-          { customerName: { contains: q, mode: 'insensitive' as const } },
-        ],
-      }
-    : {};
+  const where: Prisma.DealWhereInput = {
+    workspaceId,
+    OR: query
+      ? [
+          { title: { contains: query, mode: 'insensitive' } },
+          { customerName: { contains: query, mode: 'insensitive' } },
+        ]
+      : undefined,
+  };
+
   return db().$transaction(
-    async (tx) =>
-      Promise.all(
-        dealStages.map(async (stage) => {
-          const where = { workspaceId, stage, ...filter };
-          const [summary, rows] = await Promise.all([
-            tx.deal.aggregate({
-              where,
-              _count: true,
-              _sum: { valueCents: true },
-            }),
-            tx.deal.findMany({
-              where,
-              orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-              skip: (page - 1) * 12,
-              take: 12,
-            }),
-          ]);
-          return {
-            stage,
-            rows,
-            total: summary._count,
-            value: summary._sum.valueCents ?? 0n,
-          };
-        }),
-      ),
+    async (tx) => {
+      const summaries = await pipelineColumns(tx, where);
+      const largest = Math.max(...summaries.map(({ total }) => total));
+      const page = Math.min(
+        requestedPage,
+        Math.max(1, Math.ceil(largest / pipelinePageSize)),
+      );
+      const skip = (page - 1) * pipelinePageSize;
+      const columns = await Promise.all(
+        summaries.map(async (summary) => ({
+          ...summary,
+          rows:
+            summary.total > skip
+              ? await tx.deal.findMany({
+                  where: { ...where, stage: summary.stage },
+                  orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+                  skip,
+                  take: pipelinePageSize,
+                  select: {
+                    id: true,
+                    title: true,
+                    customerName: true,
+                    valueCents: true,
+                    version: true,
+                  },
+                })
+              : [],
+        })),
+      );
+      return { columns, largest, page };
+    },
     { isolationLevel: 'RepeatableRead' },
   );
 }
@@ -108,7 +143,7 @@ export async function moveDeal(
 ) {
   if (!canEdit(actor.role)) throw new Error('FORBIDDEN');
   if (!dealTransitions[previous].includes(next)) throw new Error('INVALID');
-  await db().$transaction(async (tx) => {
+  return db().$transaction(async (tx) => {
     const changed = await tx.deal.updateMany({
       where: { id, workspaceId: actor.workspaceId, version, stage: previous },
       data: { stage: next, version: { increment: 1 } },
@@ -116,6 +151,7 @@ export async function moveDeal(
     if (!changed.count) throw new Error('CONFLICT');
     const deal = await tx.deal.findUniqueOrThrow({
       where: { id, workspaceId: actor.workspaceId },
+      select: { title: true, customerId: true },
     });
     await audit(
       tx,
@@ -127,6 +163,7 @@ export async function moveDeal(
       deal.customerId ?? undefined,
       next,
     );
+    return { id, title: deal.title, stage: next };
   });
 }
 

@@ -9,7 +9,11 @@ import {
   dealDeleteAction,
   dealMoveAction,
 } from '@/features/operations/actions';
-import { dealStages, dealTransitions, uuid } from '@/features/operations/contracts';
+import {
+  dealStages,
+  dealTransitions,
+  uuid,
+} from '@/features/operations/contracts';
 import { ConfirmButton, MoveForm } from '@/features/operations/controls';
 import { DealEditor } from '@/features/operations/deal-view';
 import { date, label, money, say } from '@/features/operations/i18n';
@@ -44,7 +48,10 @@ export default async function Opportunity({
         action={<Badge value={deal.stage} language={language} />}
       />
       <section className="panel">
-        <ol className="stepper" aria-label={say(language, 'Pipeline stages', 'مراحل خط فروش')}>
+        <ol
+          className="stepper"
+          aria-label={say(language, 'Pipeline stages', 'مراحل خط فروش')}
+        >
           {dealStages.map((stage, idx) => {
             const state =
               deal.stage === 'LOST' && stage === 'LOST'
@@ -55,7 +62,11 @@ export default async function Opportunity({
                     ? 'current'
                     : 'upcoming';
             return (
-              <li key={stage} data-state={state}>
+              <li
+                key={stage}
+                data-state={state}
+                aria-current={stage === deal.stage ? 'step' : undefined}
+              >
                 <span className="stepper-index">{idx + 1}</span>
                 <span>{label(language, stage)}</span>
               </li>

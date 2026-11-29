@@ -1,3 +1,5 @@
+import type { DealStage } from './deal-stages';
+
 export type Feedback =
   | {
       code?:
@@ -13,3 +15,7 @@ export type Feedback =
         | 'ERROR';
     }
   | { code: 'INVITE'; path: string };
+
+export type DealMoveFeedback = Exclude<Feedback, { code: 'INVITE' }> & {
+  moved?: { id: string; title: string; stage: DealStage };
+};

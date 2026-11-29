@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
-import {
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Vazirmatn,
-} from 'next/font/google';
+import { JetBrains_Mono, Plus_Jakarta_Sans, Vazirmatn } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { preferences } from '../lib/preferences';
 import './globals.css';
 import './operations.css';
 import './portfolio.css';
+import './sales.css';
 
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],

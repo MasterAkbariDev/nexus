@@ -67,12 +67,13 @@ test('runs orders, opportunities, reporting, activity and account administration
   await expect(page.getByText('$32.50', { exact: true })).toBeVisible();
   await page.getByLabel('Next status').selectOption('CONFIRMED');
   await page.getByRole('button', { name: 'Apply change' }).click();
-  await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
+  const orderStep = page
+    .getByRole('list', { name: 'Order lifecycle' })
+    .locator('[aria-current="step"]');
+  await expect(orderStep).toContainText('Confirmed');
   await page.getByLabel('Next status').selectOption('FULFILLED');
   await page.getByRole('button', { name: 'Apply change' }).click();
-  await expect(
-    page.getByText('Fulfilled', { exact: true }).first(),
-  ).toBeVisible();
+  await expect(orderStep).toContainText('Fulfilled');
   await page.getByRole('link', { name: 'Pipeline', exact: true }).click();
   await page.getByRole('link', { name: 'New opportunity' }).click();
   const title = 'Synthetic opportunity ' + suffix;
@@ -85,7 +86,10 @@ test('runs orders, opportunities, reporting, activity and account administration
   await page.waitForURL(/\/pipeline\/[a-f0-9-]+$/);
   await page.getByLabel('Next stage').selectOption('QUALIFIED');
   await page.getByRole('button', { name: 'Apply change' }).click();
-  await expect(page.getByText('Qualified', { exact: true })).toBeVisible();
+  const dealStep = page
+    .getByRole('list', { name: 'Pipeline stages' })
+    .locator('[aria-current="step"]');
+  await expect(dealStep).toContainText('Qualified');
   await page.getByRole('link', { name: 'Back to pipeline' }).click();
   await expect(page.getByRole('link', { name: title })).toBeVisible();
   await page.screenshot({

@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { customerSchema } from '../customers/contracts';
+import { dealStages } from './deal-stages';
+
+export { dealStages, dealTransitions, type DealStage } from './deal-stages';
 
 export const uuid = z.uuid();
 export const orderStatuses = [
@@ -7,13 +10,6 @@ export const orderStatuses = [
   'CONFIRMED',
   'FULFILLED',
   'CANCELLED',
-] as const;
-export const dealStages = [
-  'NEW',
-  'QUALIFIED',
-  'PROPOSAL',
-  'WON',
-  'LOST',
 ] as const;
 export const eventKinds = [
   'CUSTOMER',
@@ -70,7 +66,6 @@ export const redeemForm = z.object({
 export type OrderInput = z.infer<typeof orderForm>;
 export type DealInput = z.infer<typeof dealForm>;
 export type OrderStatus = z.infer<typeof orderStatus>;
-export type DealStage = z.infer<typeof dealStage>;
 export type EventKind = z.infer<typeof eventKind>;
 
 export const orderTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
@@ -78,12 +73,4 @@ export const orderTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
   CONFIRMED: ['FULFILLED', 'CANCELLED'],
   FULFILLED: [],
   CANCELLED: [],
-};
-
-export const dealTransitions: Record<DealStage, readonly DealStage[]> = {
-  NEW: ['QUALIFIED', 'LOST'],
-  QUALIFIED: ['PROPOSAL', 'LOST'],
-  PROPOSAL: ['WON', 'LOST'],
-  WON: [],
-  LOST: [],
 };

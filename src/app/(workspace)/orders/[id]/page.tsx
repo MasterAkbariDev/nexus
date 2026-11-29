@@ -43,9 +43,12 @@ export default async function OrderDetail({
         action={<Badge language={language} value={order.status} />}
       />
       <section className="panel">
-        <ol className="stepper" aria-label={say(language, 'Order lifecycle', 'چرخه سفارش')}>
+        <ol
+          className="stepper"
+          aria-label={say(language, 'Order lifecycle', 'چرخه سفارش')}
+        >
           {order.status === 'CANCELLED' ? (
-            <li data-state="cancelled">
+            <li data-state="cancelled" aria-current="step">
               <span className="stepper-index">×</span>
               <span>{label(language, 'CANCELLED')}</span>
             </li>
@@ -58,7 +61,11 @@ export default async function OrderDetail({
                     ? 'current'
                     : 'upcoming';
               return (
-                <li key={step} data-state={state}>
+                <li
+                  key={step}
+                  data-state={state}
+                  aria-current={step === order.status ? 'step' : undefined}
+                >
                   <span className="stepper-index">{idx + 1}</span>
                   <span>{label(language, step)}</span>
                 </li>

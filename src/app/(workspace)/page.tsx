@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {
   ArrowUpRight,
   CircleDollarSign,
-  Columns3,
+  ArrowRight,
   Plus,
   ShoppingBag,
   UserPlus,
@@ -12,16 +12,18 @@ import { requireUser } from '@/lib/auth';
 import { preferences } from '@/lib/preferences';
 import { canEdit } from '@/features/customers/service';
 import { history } from '@/features/operations/activity';
-import { listPipeline } from '@/features/operations/deals';
+import { isOpenDeal } from '@/features/operations/deal-stages';
+import { pipelineSummary } from '@/features/operations/deals';
 import { label, money, number, say } from '@/features/operations/i18n';
 import { OrderTable } from '@/features/operations/order-view';
-import { PeriodFilter, Trend } from '@/features/operations/report-view';
+import { Trend } from '@/features/operations/report-view';
 import { report, reportQuery } from '@/features/operations/reports';
 import {
   Heading,
   History,
   type SearchParams,
 } from '@/features/operations/views';
+import { OverviewRange } from './overview-range';
 
 export default async function Overview({
   searchParams,
@@ -33,11 +35,12 @@ export default async function Overview({
     preferences(),
     searchParams,
   ]);
-  const period = reportQuery({ from: params.from, to: params.to });
+  const today = new Date();
+  const period = reportQuery({ from: params.from, to: params.to }, today);
   const [data, recentActivity, pipelineColumns] = await Promise.all([
     report(actor.workspaceId, period),
     history(actor, undefined, 1),
-    listPipeline(actor.workspaceId, '', 1),
+    pipelineSummary(actor.workspaceId),
   ]);
 
   const orderCount = data.stats.reduce(
@@ -49,7 +52,7 @@ export default async function Overview({
     0n,
   );
   const openPipelineValue = pipelineColumns
-    .filter((col) => ['NEW', 'QUALIFIED', 'PROPOSAL'].includes(col.stage))
+    .filter((col) => isOpenDeal(col.stage))
     .reduce((sum, col) => sum + col.value, 0n);
   const totalDeals = pipelineColumns.reduce((sum, col) => sum + col.total, 0);
 
@@ -101,23 +104,47 @@ export default async function Overview({
         )}
         action={
           editable && (
-            <div className="quick-actions">
-              <Link className="outline" href="/orders/new">
-                <Plus size={15} aria-hidden="true" />
-                {say(language, 'New order', 'سفارش جدید')}
-              </Link>
-              <Link className="primary" href="/pipeline/new">
-                <Plus size={15} aria-hidden="true" />
-                {say(language, 'New opportunity', 'فرصت جدید')}
-              </Link>
-            </div>
+            <Link className="outline" href="/orders/new">
+              <Plus size={15} aria-hidden="true" />
+              {say(language, 'New order', 'سفارش جدید')}
+            </Link>
           )
         }
       />
 
-      <div className="panel toolbar-panel">
-        <PeriodFilter language={language} period={period} overview />
-      </div>
+      <section
+        className="pipeline-entry"
+        aria-label={say(language, 'Sales pipeline', 'خط فروش')}
+      >
+        <div className="pipeline-entry-copy">
+          <strong>
+            {say(language, 'Review the sales pipeline', 'خط فروش را مرور کنید')}
+          </strong>
+          <small>
+            {actor.guest
+              ? say(
+                  language,
+                  'Move a proposal to Won and see the board update.',
+                  'یک پیشنهاد را به مرحلهٔ موفق منتقل کنید و تغییر تابلو را ببینید.',
+                )
+              : say(
+                  language,
+                  'Review active deals and advance opportunities.',
+                  'فرصت‌های فعال را مرور کنید و آن‌ها را پیش ببرید.',
+                )}
+          </small>
+        </div>
+        <Link className="text-link" href="/pipeline?stage=PROPOSAL">
+          {say(language, 'Open pipeline', 'باز کردن خط فروش')}
+          <ArrowRight
+            size={16}
+            className="directional-icon"
+            aria-hidden="true"
+          />
+        </Link>
+      </section>
+
+      <OverviewRange language={language} period={period} today={today} />
 
       <div className="metric-grid">
         {stats.map((stat) => {
@@ -166,23 +193,24 @@ export default async function Overview({
                 )}
               </small>
             </div>
-            <Link href="/pipeline" className="text-link">
-              <Columns3 size={14} aria-hidden="true" />
-              {say(language, 'Open board', 'باز کردن تابلو')}
-            </Link>
           </div>
 
           {pipelineTotalValue > 0n && (
             <div className="stage-bar" aria-hidden="true">
               {pipelineColumns.map((col) => {
                 if (col.value <= 0n) return null;
-                const width = Number((col.value * 1000n) / pipelineTotalValue) / 10;
+                const width =
+                  Number((col.value * 1000n) / pipelineTotalValue) / 10;
                 return (
                   <span
                     key={col.stage}
                     data-stage={col.stage}
                     style={{ width: Math.max(width, 3) + '%' }}
-                    title={label(language, col.stage) + ': ' + money(language, col.value)}
+                    title={
+                      label(language, col.stage) +
+                      ': ' +
+                      money(language, col.value)
+                    }
                   />
                 );
               })}
@@ -193,19 +221,27 @@ export default async function Overview({
             {pipelineColumns.map((col) => {
               const share =
                 pipelineTotalValue > 0n
-                  ? Math.round(Number((col.value * 100n) / pipelineTotalValue))
+                  ? Math.round(
+                      Number((col.value * 10000n) / pipelineTotalValue) / 100,
+                    )
                   : 0;
               return (
                 <li key={col.stage}>
                   <span className="stage-name">
-                    <i className="stage-dot" data-stage={col.stage} aria-hidden="true" />
+                    <i
+                      className="stage-dot"
+                      data-stage={col.stage}
+                      aria-hidden="true"
+                    />
                     <span>{label(language, col.stage)}</span>
                     <small className="stage-count">
                       {number(language, col.total)}
                     </small>
                   </span>
                   <span className="stage-figures">
-                    <strong className="mono">{money(language, col.value)}</strong>
+                    <strong className="mono">
+                      {money(language, col.value)}
+                    </strong>
                     <small className="mono">{number(language, share)}%</small>
                   </span>
                 </li>

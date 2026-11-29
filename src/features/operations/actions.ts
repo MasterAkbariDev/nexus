@@ -35,9 +35,9 @@ import {
 } from './contracts';
 import { deleteDeal, moveDeal, saveDeal } from './deals';
 import { deleteDraft, moveOrder, saveOrder } from './orders';
-import type { Feedback } from './feedback';
+import type { DealMoveFeedback, Feedback } from './feedback';
 
-function failure(error: unknown): Feedback {
+function failure(error: unknown): Exclude<Feedback, { code: 'INVITE' }> {
   const code = error instanceof Error ? error.message : '';
   switch (code) {
     case 'FORBIDDEN':
@@ -174,16 +174,16 @@ export async function dealSave(
 export async function dealMoveAction(
   _last: Feedback,
   form: FormData,
-): Promise<Feedback> {
+): Promise<DealMoveFeedback> {
   const actor = await currentUser();
   const parsed = dealMove.safeParse(objectFrom(form));
   if (!actor) return { code: 'FORBIDDEN' };
   if (!parsed.success) return { code: 'INVALID' };
   try {
     const { id, version, previous, next } = parsed.data;
-    await moveDeal(actor, id, version, previous, next);
+    const moved = await moveDeal(actor, id, version, previous, next);
     refresh();
-    return { code: 'SAVED' };
+    return { code: 'SAVED', moved };
   } catch (error) {
     return failure(error);
   }
